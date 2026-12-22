@@ -1,0 +1,19 @@
+{
+  "id": "inventario-incrivel",
+  "title": "Inventário Incrível",
+  "description": "Inventário compartilhado agnóstico de sistema com abas, pesos/Bag of Holding, moedas com arquétipos, temas customizáveis, tags e log.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "url": "https://github.com/cristianopbarros2001-bot/<SEU-REPO>",
+  "manifest": "https://raw.githubusercontent.com/cristianopbarros2001-bot/<SEU-REPO>/main/module.json",
+  "download": "https://github.com/cristianopbarros2001-bot/<SEU-REPO>/archive/refs/heads/main.zip",
+  "esmodules": ["scripts/main.js"],
+  "styles": ["styles/inventory.css"],
+  "socket": true,
+  "languages": [
+    { "lang": "pt-BR", "name": "Português (Brasil)", "path": "lang/pt-BR.json" }
+  ]
+}

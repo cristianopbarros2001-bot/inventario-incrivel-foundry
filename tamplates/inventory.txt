@@ -1,0 +1,133 @@
+<div class="inv-shell inv-dropzone">
+  <div class="inv-topbar">
+    <div class="inv-topbar-group">
+      <button type="button" class="inv-btn is-primary" data-action="addTab">
+        <i class="fa-solid fa-plus"></i> Aba
+      </button>
+      <button type="button" class="inv-btn" data-action="exportJson">
+        <i class="fa-solid fa-download"></i> JSON
+      </button>
+      <button type="button" class="inv-btn" data-action="importJson">
+        <i class="fa-solid fa-upload"></i> Importar
+      </button>
+    </div>
+
+    <div class="inv-topbar-group">
+      <select data-action="selectTheme">
+        {{#each themes as |theme|}}
+          <option value="{{theme.id}}" {{#if theme.selected}}selected{{/if}}>{{theme.name}}</option>
+        {{/each}}
+      </select>
+      <button type="button" class="inv-btn" data-action="openThemeModal">
+        <i class="fa-solid fa-palette"></i> + Tema
+      </button>
+    </div>
+  </div>
+
+  <nav class="inv-tabs">
+    {{#each state.tabs as |tab|}}
+      <button
+        type="button"
+        class="inv-tab {{#if (eq tab.id ../activeTab.id)}}is-active{{/if}}"
+        data-action="selectTab"
+        data-tab-id="{{tab.id}}"
+      >
+        <i class="fa-solid {{tab.icon}}"></i>
+        <span>{{tab.name}}</span>
+      </button>
+    {{/each}}
+  </nav>
+
+  <div class="inv-body">
+    <section class="inv-panel">
+      <div class="inv-topbar-group" style="justify-content:space-between; margin-bottom:6px;">
+        <strong>{{activeTab.name}}</strong>
+        <button type="button" class="inv-btn" data-action="toggleWeightMode" data-tab-id="{{activeTab.id}}">
+          {{#if isUnlimited}}
+            Bag of Holding (Sem limite)
+          {{else}}
+            Carga: {{totalWeight}} / {{activeTab.maxWeight}} {{state.weightUnit}}
+          {{/if}}
+        </button>
+      </div>
+
+      {{#unless isUnlimited}}
+        <div class="inv-weight-bar">
+          <div class="inv-weight-fill {{#if isOverweight}}is-over{{/if}}" style="width:{{weightPct}}%"></div>
+        </div>
+      {{/unless}}
+
+      <div class="inv-form-grid">
+        <input type="text" name="itemName" placeholder="Nome do item..." />
+        <input type="number" name="itemQty" value="1" min="1" placeholder="Qtd" />
+        <input type="number" name="itemWeight" value="0" min="0" step="0.1" placeholder="Peso" />
+        <button type="button" class="inv-btn is-primary" data-action="addItem">Adicionar</button>
+      </div>
+
+      <div class="inv-topbar-group" style="margin-bottom:8px;">
+        <input type="text" name="newTagName" placeholder="Nova tag (ex: Dono: Kael)..." />
+        <input type="color" name="newTagColor" value="#7c9cff" />
+        <button type="button" class="inv-btn" data-action="addTag">+ Tag</button>
+      </div>
+
+      <p class="hint">Dica: arraste um Item do diretório, compêndio ou ficha direto para esta janela.</p>
+
+      <div class="inv-items-grid">
+        {{#each tabItems as |item|}}
+          <div class="inv-item-row">
+            <img src="{{item.img}}" alt="{{item.name}}" />
+            <div>
+              <div><strong>{{item.name}}</strong> · {{item.qty}}x · {{item.weight}} {{../state.weightUnit}}</div>
+              <div class="inv-tags">
+                {{#each item.tags as |tag|}}
+                  <span class="inv-tag" style="background:{{tag.color}}22; border-color:{{tag.color}};">{{tag.name}}</span>
+                {{/each}}
+              </div>
+            </div>
+            <div class="inv-topbar-group">
+              <button type="button" class="inv-btn" data-action="qtyDelta" data-item-id="{{item.id}}" data-delta="-1">-</button>
+              <button type="button" class="inv-btn" data-action="qtyDelta" data-item-id="{{item.id}}" data-delta="1">+</button>
+              <select class="inv-move-select" data-item-id="{{item.id}}">
+                {{#each ../state.tabs as |t|}}
+                  <option value="{{t.id}}" {{#if (eq t.id item.tabId)}}selected{{/if}}>{{t.name}}</option>
+                {{/each}}
+              </select>
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </section>
+
+    <aside class="inv-side">
+      <div class="inv-topbar-group" style="justify-content:space-between;">
+        <strong>Moedas</strong>
+        <button type="button" class="inv-btn" data-action="openCoinModal">+ Moeda</button>
+      </div>
+
+      {{#each state.coins as |coin|}}
+        <div class="inv-coin-row">
+          <div>
+            <div><strong>{{coin.symbol}}</strong> · {{coin.amount}}</div>
+            <small>{{coin.name}}{{#if coin.note}} — {{coin.note}}{{/if}}</small>
+          </div>
+          <div class="inv-topbar-group">
+            <button type="button" class="inv-btn" data-action="coinDelta" data-coin-id="{{coin.id}}" data-delta="-1">-1</button>
+            <button type="button" class="inv-btn" data-action="coinDelta" data-coin-id="{{coin.id}}" data-delta="1">+1</button>
+          </div>
+        </div>
+      {{/each}}
+
+      <div class="inv-topbar-group" style="justify-content:space-between; margin-top:14px;">
+        <strong>Log de Alterações</strong>
+        <button type="button" class="inv-btn" data-action="clearLog">Limpar</button>
+      </div>
+
+      {{#each state.logs as |entry|}}
+        <div class="inv-log-row">
+          <span>{{entry.text}}</span>
+          <small>{{entry.user}}</small>
+        </div>
+      {{/each}}
+    </aside>
+  </div>
+</div>
