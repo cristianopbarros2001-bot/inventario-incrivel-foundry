@@ -1,0 +1,95 @@
+<div class="invi-shell">
+  <nav class="invi-rail">
+    {{#each tabs}}
+    <button type="button" class="invi-tab {{#if active}}on{{/if}} {{#if over}}over{{/if}}" data-action="selectTab" data-id="{{id}}" data-drop="{{id}}">
+      <i class="fa-solid {{icon}}"></i>
+      <span class="name">{{name}}</span>
+      <small>{{info}}</small>
+      {{#if meter}}<span class="meter"><span style="width:{{pct}}%"></span></span>{{/if}}
+    </button>
+    {{/each}}
+    {{#if canManage}}<button type="button" class="invi-add" data-action="editTab"><i class="fa-solid fa-plus"></i> Novo recipiente</button>{{/if}}
+  </nav>
+
+  <section class="invi-main">
+    <header class="invi-head">
+      <div>
+        <h2>{{active.name}}</h2>
+        <small class="{{#if active.over}}danger{{/if}}">{{active.info}}{{#if active.over}}, sobrecarregado{{/if}}</small>
+      </div>
+      <div class="invi-tools">
+        {{#if canManage}}<button type="button" data-action="editTab" data-id="{{active.id}}" data-tooltip="Configurar recipiente" aria-label="Configurar recipiente"><i class="fa-solid fa-sliders"></i></button>
+        {{#if canDelete}}<button type="button" data-action="deleteTab" data-tooltip="Excluir recipiente" aria-label="Excluir recipiente"><i class="fa-solid fa-trash"></i></button>{{/if}}{{/if}}
+        <button type="button" data-action="log" data-tooltip="Histórico" aria-label="Histórico"><i class="fa-solid fa-clock-rotate-left"></i></button>
+        <button type="button" data-action="copy" data-tooltip="Copiar resumo" aria-label="Copiar resumo"><i class="fa-solid fa-copy"></i></button>
+        <button type="button" data-action="theme" data-tooltip="Aparência" aria-label="Aparência"><i class="fa-solid fa-palette"></i></button>
+        {{#if gm}}<button type="button" data-action="exportJson" data-tooltip="Exportar backup" aria-label="Exportar backup"><i class="fa-solid fa-download"></i></button>
+        <button type="button" data-action="importJson" data-tooltip="Importar backup" aria-label="Importar backup"><i class="fa-solid fa-upload"></i></button>
+        <button type="button" data-action="rules" data-tooltip="Regras da mesa" aria-label="Regras da mesa"><i class="fa-solid fa-gear"></i></button>{{/if}}
+      </div>
+    </header>
+
+    {{#if r.coins}}
+    <div class="invi-purse">
+      {{#each coins}}
+      <div class="invi-coin" {{#if note}}data-tooltip="{{note}}"{{/if}}>
+        {{#if ../canEdit}}<button type="button" data-action="coin" data-id="{{id}}" data-delta="-1" aria-label="Gastar 1">−</button>{{/if}}
+        <button type="button" class="total" {{#if ../canEdit}}data-action="payCoin"{{/if}} data-id="{{id}}"><b>{{amount}}</b> {{symbol}}<small>{{name}}</small></button>
+        {{#if ../canEdit}}<button type="button" data-action="coin" data-id="{{id}}" data-delta="1" aria-label="Receber 1">+</button>{{/if}}
+        {{#if ../canManage}}<button type="button" data-action="editCoin" data-id="{{id}}" aria-label="Editar moeda"><i class="fa-solid fa-pen"></i></button>{{/if}}
+      </div>
+      {{/each}}
+      {{#if canManage}}<button type="button" data-action="editCoin"><i class="fa-solid fa-plus"></i> Moeda</button>{{/if}}
+      {{#if wealth}}<span class="wealth">Patrimônio <b>{{wealth}}</b></span>{{/if}}
+    </div>
+    {{/if}}
+
+    <div class="invi-filters">
+      <input type="search" name="search" value="{{search}}" placeholder="Buscar neste recipiente">
+      <select name="sort" aria-label="Ordenar">{{#each sorts}}<option value="{{id}}" {{#if on}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      {{#if canEdit}}<button type="button" class="primary" data-action="editItem"><i class="fa-solid fa-plus"></i> Novo item</button>{{/if}}
+    </div>
+    <div class="invi-tags">
+      {{#each tags}}<button type="button" class="invi-tag {{#if on}}on{{/if}}" style="--tag:{{color}}" data-action="tag" data-id="{{id}}">{{name}}</button>{{/each}}
+      {{#if canEdit}}<button type="button" class="invi-tag" data-action="tags">Gerenciar tags</button>{{/if}}
+    </div>
+
+    <ul class="invi-list" data-drop="{{active.id}}">
+      {{#each items}}
+      <li class="invi-item {{#if broken}}broken{{/if}}" data-item="{{id}}" data-key="{{key}}" {{#if ../canEdit}}draggable="true"{{/if}}>
+        <img src="{{img}}" alt="">
+        <div class="info">
+          <strong>{{name}}</strong>
+          <span class="meta">{{#each tagList}}<em style="--tag:{{color}}">{{name}}</em>{{/each}} {{weightText}} {{valueText}}</span>
+          {{#if desc}}<p>{{desc}}</p>{{/if}}
+          {{#if hasWear}}
+          <span class="wear">
+            <span class="pips" aria-label="Desgaste {{wear}} de {{wearMax}}">{{#each pips}}<i class="{{#if used}}used{{/if}}"></i>{{/each}}</span>
+            {{#if broken}}<b>Quebrado</b>{{/if}}
+            {{#if ../canEdit}}<button type="button" data-action="wear" data-id="{{id}}" data-delta="1">Desgastar</button>
+            <button type="button" data-action="wear" data-id="{{id}}" data-delta="-1">Reparar</button>{{/if}}
+          </span>
+          {{/if}}
+        </div>
+        <div class="controls">
+          {{#if ../canEdit}}<button type="button" data-action="qty" data-id="{{id}}" data-delta="-1" aria-label="Menos um">−</button>{{/if}}
+          <b>{{qty}}</b>
+          {{#if ../canEdit}}<button type="button" data-action="qty" data-id="{{id}}" data-delta="1" aria-label="Mais um">+</button>
+          <button type="button" data-action="moveItem" data-id="{{id}}" aria-label="Mover"><i class="fa-solid fa-right-left"></i></button>
+          <button type="button" data-action="editItem" data-id="{{id}}" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
+          <button type="button" data-action="deleteItem" data-id="{{id}}" data-name="{{name}}" aria-label="Remover"><i class="fa-solid fa-trash"></i></button>{{/if}}
+        </div>
+      </li>
+      {{else}}
+      <li class="invi-empty"><i class="fa-solid fa-box-open"></i>Nada aqui ainda. Crie um item ou arraste um do Foundry para esta janela.</li>
+      {{/each}}
+    </ul>
+  </section>
+
+  {{#if showLog}}
+  <aside class="invi-log">
+    <header><h3>Histórico</h3>{{#if gm}}<button type="button" data-action="clearLog">Limpar</button>{{/if}}</header>
+    {{#each log}}<p>{{text}}<small>{{user}}, {{when}}</small></p>{{else}}<p>Nenhuma alteração registrada.</p>{{/each}}
+  </aside>
+  {{/if}}
+</div>
